@@ -17,8 +17,8 @@ slime-das v0.4.0 基于固定提交的 [THUDM/slime](https://github.com/THUDM/sl
 slime-das/
 ├── examples/                # HCU 启动脚本、环境配置和其他训练示例
 ├── 3rdparty/slime/          # THUDM/slime 上游固定提交（7acc8813）
-├── 3rdparty/Megatron-LM-das/     # 7f5fedf4，训练使用 Core 0.19.2（4b4acac9）
-├── 3rdparty/Megatron-bridge-das/ # b220d60b，Bridge（51885cf1）及其 Megatron-LM（cd4afffa）
+├── 3rdparty/Megatron-LM-das/     # 1be32909，训练使用 Core 0.19.2（4b4acac9）
+├── 3rdparty/Megatron-bridge-das/ # beaa120c，Bridge（51885cf1）及其 Megatron-LM（cd4afffa）
 ├── hcu_slime/               # 海光适配和覆盖模块
 ├── requirements.txt         # 项目直接 Python 依赖
 ├── LICENSE                  # Apache License 2.0
