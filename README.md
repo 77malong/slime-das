@@ -16,7 +16,7 @@ slime-das v0.4.0 基于固定提交的 [THUDM/slime](https://github.com/THUDM/sl
 ```text
 slime-das/
 ├── examples/                # HCU 启动脚本、环境配置和其他训练示例
-├── 3rdparty/slime/          # THUDM/slime 上游固定提交（e3b669fd）
+├── 3rdparty/slime/          # THUDM/slime 上游固定提交（7acc8813）
 ├── 3rdparty/Megatron-LM-das/     # 7f5fedf4，训练使用 Core 0.19.2（4b4acac9）
 ├── 3rdparty/Megatron-bridge-das/ # b220d60b，Bridge（51885cf1）及其 Megatron-LM（cd4afffa）
 ├── hcu_slime/               # 海光适配和覆盖模块
@@ -106,7 +106,7 @@ bash examples/models/run_qwen3_4b.sh --node-ip "<head-node-ip>"
 slime-das 基于 [THUDM/slime](https://github.com/THUDM/slime) 进行 HCU 平台适配开发。
 
 - 上游仓库：https://github.com/THUDM/slime
-- 子模块固定提交：`e3b669fd1919b12e9c30749cbb11becfd6a271ce`
+- 子模块固定提交：`7acc88139631af1678dddb2abf7430c29135d26e`
 - 上游许可证：`Apache-2.0`
 
 Modified by Hygon Information Technology Co., Ltd., 2026.
