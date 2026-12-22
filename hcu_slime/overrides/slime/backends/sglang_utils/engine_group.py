@@ -12,6 +12,7 @@ from slime.backends.sglang_utils.server_control import unregister_worker
 from slime.backends.sglang_utils.sglang_config import ServerGroupConfig
 from slime.ray.utils import NOSET_VISIBLE_DEVICES_ENV_VARS_LIST, add_default_ray_env_vars
 from slime.utils.cleanup import Cleanup
+from hcu_slime.sglang_plugin import configure_engine_env
 
 logger = logging.getLogger(__name__)
 
@@ -226,6 +227,8 @@ class ServerGroup:
                 }.items()
             }
             env_vars.update(getattr(self.args, "rollout_engine_env_vars", {}))
+            if not self.args.rollout_external:
+                configure_engine_env(env_vars)
             rollout_engine = RolloutRayActor.options(
                 num_cpus=num_cpus,
                 num_gpus=num_gpus,

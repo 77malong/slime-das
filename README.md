@@ -34,14 +34,22 @@ slime-das/
 
 > HCU 设备运行时、PyTorch、SGLang 和原生算子由 HCU 基础镜像或软件栈提供，不包含在 `requirements.txt` 中。
 
-自行构建 Multi-Agent 或 Coding Agent 镜像，请参阅 [HCU 镜像构建指南](docs/docker_images/README.md)。
+默认 `hcu` 镜像使用 DTK 26.10、Python 3.12、PyTorch 2.13.0 和 SGLang 0.5.22，包含 [Multi-Agent RL](examples/multi_agent/README.md) 依赖。`multi-agent` 与 `hcu` 构建同一镜像。[Coding Agent RL](examples/coding_agent_rl/README.md) 使用额外安装了配套 Router 的 `coding-rl` 镜像。
+
+已设置 `BASE_REPOSITORY` 的构建机仍可按[原有 SGLang 底座构建步骤](docs/docker_images/README.md#使用已有的-sglang-底座)构建 `hcu`、`multi-agent` 和 `coding-agent`。构建下文的 DTK 镜像前，请先运行 `unset BASE_REPOSITORY`。
 
 ## 安装
 
 ```bash
 git clone --branch v0.4.0 --recurse-submodules https://github.com/HYGON-AI/slime-das.git
 cd slime-das
+```
 
+首次构建请先[配置 DTK 仓库和工具链地址](docs/docker_images/README.md#配置构建机)。在仓库根目录运行 `bash scripts/build-docker-image.sh`，脚本从 DTK 26.10 SHCA 基础镜像构建默认 HCU 镜像。Coding RL 专用镜像见 [HCU 镜像构建指南](docs/docker_images/README.md)。启动容器时，将完整仓库以可写方式挂载到 `/workspace/slime-das`，使用镜像自带的 `/opt/slime-venv`。
+
+自行配置 Python 环境时，在已安装 HCU 软件栈的环境中执行以下命令。
+
+```bash
 python -m pip install -r requirements.txt
 ```
 
@@ -75,6 +83,8 @@ bash examples/models/run_qwen3_4b.sh --node-ip "<head-node-ip>"
 ```
 
 完整的环境配置、单机和多节点流程请参阅 [HCU 用户指南](docs/user_guide.md)。其他示例见 [示例索引](examples/README.md)。
+
+使用 Codex 和 Claude Code 在 MiMo 编程任务上训练 Qwen3.8-27B，见 [Coding Agent RL 示例](examples/coding_agent_rl/README.md)。
 
 ## 支持模型
 
