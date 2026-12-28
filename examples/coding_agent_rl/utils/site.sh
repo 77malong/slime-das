@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # Read the shared configuration files as data. Never execute assignments from them.
 load_coding_site() {
     local utils_dir
