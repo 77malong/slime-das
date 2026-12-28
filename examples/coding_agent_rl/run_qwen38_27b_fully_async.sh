@@ -75,9 +75,11 @@ if [[ ${1:-} == --dry-run ]]; then
   preview=$(mktemp -d)
   trap 'rm -f -- "$preview/run.log"; rmdir -- "$preview"' EXIT
   (
-    RUN_ROOT=$preview LOG_ROOT=$preview
-    RAY_ADDRESS=auto RAY_DASHBOARD_ADDRESS=http://localhost:8265 SOCKET_IFNAME=lo
-    source "$upstream" "${hcu_sglang_args[@]}" "$@"
+    # The external Slime launcher reads these overrides only for the preview.
+    # shellcheck source=/dev/null
+    RUN_ROOT=$preview LOG_ROOT=$preview \
+      RAY_ADDRESS=auto RAY_DASHBOARD_ADDRESS=http://localhost:8265 SOCKET_IFNAME=lo \
+      source "$upstream" "${hcu_sglang_args[@]}" "$@"
   )
 else
   # Upstream changes directory before submitting and removing its runtime file.
@@ -86,5 +88,7 @@ else
   [[ $RUN_ROOT == /* || $RUN_ROOT == ?:/* ]] || RUN_ROOT="$PWD/$RUN_ROOT"
   LOG_ROOT=${LOG_ROOT:-$RUN_ROOT}
   [[ $LOG_ROOT == /* || $LOG_ROOT == ?:/* ]] || LOG_ROOT="$PWD/$LOG_ROOT"
+  # The upstream launcher is supplied by the pinned Slime submodule.
+  # shellcheck source=/dev/null
   source "$upstream" "${hcu_sglang_args[@]}" "$@"
 fi

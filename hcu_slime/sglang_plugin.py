@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Hygon Information Technology Co., Ltd.
+# SPDX-License-Identifier: Apache-2.0
+
 """Activate the 0.5.22 HCU adapter only for local SGLang engines."""
 
 import os

@@ -56,6 +56,7 @@ esac
 
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/utils" && pwd)
 repo=$(cd "$here/../../.." && pwd)
+# shellcheck source=examples/coding_agent_rl/utils/site.sh
 source "$here/site.sh"
 load_coding_site
 ip -o -4 addr show | awk -v head="$HEAD_IP" 'split($4,a,"/") && a[1]==head {found=1} END {exit !found}' ||

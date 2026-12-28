@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Hygon Information Technology Co., Ltd.
+# SPDX-License-Identifier: Apache-2.0
+
 """Eight-node launcher tests. All nodes, Docker and Ray are replaced by local fixtures."""
 
 import json

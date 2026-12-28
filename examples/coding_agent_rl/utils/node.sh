@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Hygon Information Technology Co., Ltd.
+# SPDX-License-Identifier: Apache-2.0
 # Runs on a single host, invoked by run.sh.
 set -euo pipefail
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+# shellcheck source=examples/coding_agent_rl/utils/site.sh
 source "$here/site.sh"
 load_coding_site
 

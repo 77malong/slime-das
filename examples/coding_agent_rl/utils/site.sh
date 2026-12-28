@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Hygon Information Technology Co., Ltd.
+# SPDX-License-Identifier: Apache-2.0
 # Read the shared configuration files as data. Never execute assignments from them.
 load_coding_site() {
     local utils_dir
@@ -154,9 +156,13 @@ load_coding_site() {
     export SAVE_INTERVAL="${SAVE_INTERVAL:-0}"
     export SUNABAKO_MEMORY_MB="${SUNABAKO_MEMORY_MB:-8192}"
     export SUNABAKO_PIDS_MAX="${SUNABAKO_PIDS_MAX:-1024}"
-    [[ -n ${LR:-} ]] && export LR || unset LR
-    [[ -n ${LOAD_CHECKPOINT:-} ]] && export LOAD_CHECKPOINT || unset LOAD_CHECKPOINT
-    [[ -n ${EXTRA_TRAIN_ARGS:-} ]] && export EXTRA_TRAIN_ARGS || unset EXTRA_TRAIN_ARGS
+    for key in LR LOAD_CHECKPOINT EXTRA_TRAIN_ARGS; do
+        if [[ -n ${!key:-} ]]; then
+            export "$key=${!key}"
+        else
+            unset "$key"
+        fi
+    done
 
     python3 -B - <<'PY' || return 2
 import ipaddress
@@ -276,11 +282,12 @@ run_on_node() {
         "$@" </dev/null
         return
     fi
-    local -a opts=(-nT -p "$SSH_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10
+    local -a ssh_args=(-nT -p "$SSH_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10
         -o ServerAliveInterval=30 -o ServerAliveCountMax=4)
-    [[ -z ${SSH_KEY:-} ]] || opts+=(-i "$SSH_KEY" -o IdentitiesOnly=yes)
-    [[ -z ${SSH_KNOWN_HOSTS:-} ]] || opts+=(-o "UserKnownHostsFile=$SSH_KNOWN_HOSTS")
+    [[ -z ${SSH_KEY:-} ]] || ssh_args+=(-i "$SSH_KEY" -o IdentitiesOnly=yes)
+    [[ -z ${SSH_KNOWN_HOSTS:-} ]] || ssh_args+=(-o "UserKnownHostsFile=$SSH_KNOWN_HOSTS")
     # SSH passes one command string to the remote shell. Preserve every argument.
     printf -v command '%q ' "$@"
-    ssh "${opts[@]}" "$SSH_USER@$host" "${command% }"
+    ssh_args+=("$SSH_USER@$host" "${command% }")
+    ssh "${ssh_args[@]}"
 }

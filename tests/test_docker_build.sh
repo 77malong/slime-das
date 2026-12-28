@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Hygon Information Technology Co., Ltd.
+# SPDX-License-Identifier: Apache-2.0
 # Exercise the legacy Docker CLI contract without touching a daemon.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -15,8 +17,17 @@ digest=sha256:b0003af37845a7a2c2380136e762e85ef010633f2e8b0299109e8efc8fb30733
 hcu=slime-hcu:dtk2610-ubuntu22.04-torch2.13.0-py3.12-sglang0.5.22
 coding=slime-coding-rl:dtk2610-torch2.13-sglang0.5.22
 
+# This is the Docker CLI inherited by the build scripts in child Bash processes.
 docker() {
     echo "$*" >> "$work/trace"
+    case "$DOCKER_FIXTURE" in
+        dtk) dtk_docker "$@" ;;
+        legacy) legacy_docker "$@" ;;
+        *) return 42 ;;
+    esac
+}
+
+dtk_docker() {
     case "$1 $2" in
         'image inspect')
             if [[ $3 == --format ]]; then echo "${actual:-$id}"; else [[ -z ${cold:-} ]]; fi ;;
@@ -28,8 +39,8 @@ docker() {
         *) return 42 ;;
     esac
 }
-export -f docker
-export work id
+export -f docker dtk_docker
+export work id DOCKER_FIXTURE=dtk
 
 run() {
     local expected=$1 rc=0
@@ -52,7 +63,7 @@ mkdir -p "$(dirname "$config")"
 echo 'DTK_REPOSITORY=private.example:5000/team/dtk' > "$config"
 run 2 coding-rl
 test ! -s "$work/trace"
-echo 'BAD=$(exit 8)' >> "$config"
+echo "BAD=\$(exit 8)" >> "$config"
 run 2 coding-rl
 test ! -s "$work/trace"
 
@@ -115,8 +126,7 @@ cd "$legacy"
 export BASE_REPOSITORY=legacy.example/team/sglang
 export REFERENCE_IMAGE=legacy.example/team/coding:stable
 export SLIME_DOCKER_CONFIG=$work/missing
-docker() {
-    echo "$*" >> "$work/trace"
+legacy_docker() {
     case "$1 ${2:-}" in
         'version ') ;;
         'image inspect')
@@ -137,7 +147,8 @@ docker() {
         *) return 42 ;;
     esac
 }
-export -f docker
+export -f legacy_docker
+export DOCKER_FIXTURE=legacy
 for target in '' hcu multi-agent; do
     run 0 ${target:+"$target"}
     grep -Fq -- "--target ${target:-hcu} --tag slime-hcu:dtk2610-ubuntu22.04-torch2.11.0-py3.12 -" "$work/trace"
@@ -147,6 +158,6 @@ done
 run 0 coding-agent custom:archive
 grep -Fq -- "--target coding-agent --tag custom:archive" "$work/trace"
 grep -Fq -- "--build-arg REFERENCE_IMAGE=$REFERENCE_IMAGE" "$work/trace"
-REFERENCE_IMAGE= run 1 coding-agent
+REFERENCE_IMAGE='' run 1 coding-agent
 test ! -s "$work/trace"
 echo 'Docker build configuration checks passed.'

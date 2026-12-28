@@ -6,6 +6,7 @@ set -euo pipefail
 umask 077
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 repo=$(cd "$here/../../.." && pwd)
+# shellcheck source=examples/coding_agent_rl/utils/site.sh
 source "$here/site.sh"
 
 if [[ ! -f "$repo/${1:-}" || ! -d ${RUN_ROOT:-} || -z ${CONTAINER_NAME:-} ]]; then
@@ -151,7 +152,8 @@ launch_container() {
 
   local cmd_str
   printf -v cmd_str '%q ' "${docker_cmd[@]}"
-  local remote_script="
+  local remote_script
+  remote_script="
     docker image inspect $(printf '%q' "$IMAGE") >/dev/null 2>&1 || { echo '[$host] Missing image: $IMAGE' >&2; exit 1; }
     if docker container inspect $(printf '%q' "$CONTAINER_NAME") >/dev/null 2>&1; then
       echo '[$host] Container $CONTAINER_NAME already exists. Check run.sh --status.' >&2
@@ -171,7 +173,8 @@ launch_container() {
 }
 
 run_in_container() {
-  local inner="
+  local inner
+  inner="
     cd /workspace/slime-das
     source $(printf '%q' "$ENV_FILE")
     $2

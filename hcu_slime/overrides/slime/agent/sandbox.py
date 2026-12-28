@@ -1,3 +1,8 @@
+# Adapted from THUDM/slime at 7acc8813, slime/agent/sandbox.py.
+# HCU changes add system administration tools to PATH for sandbox setup.
+# Portions Copyright (c) 2026 Hygon Information Technology Co., Ltd.
+# SPDX-License-Identifier: Apache-2.0
+
 """Sandbox backends for agent rollouts.
 
 The public sandbox contract is intentionally small: async context management,
