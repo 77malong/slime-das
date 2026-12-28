@@ -1,10 +1,28 @@
 # HCU CI for v0.4.0
 
-Pushes run static checks and the package smoke test. Select the v0.4.0
-branch in Actions to dispatch PR Test (HCU) and Upstream Core Tests (HCU).
-These manual jobs use the isolated hygon-bw1100-4card pool, HCU_BASE_IMAGE
-and CI_MODEL_PATH. They apply the HCU overrides to the pinned Slime checkout
-before starting Ray. The image provides Megatron and the test datasets.
+## Running the tests
+
+Pushes still run the static checks and package smoke test.
+
+- For a mergeable, non-draft PR targeting `v0.4.0`, review the changes and add
+  the `run-ci` label. This starts both **PR Test (HCU)** and **Upstream Core
+  Tests (HCU)** against the PR merge commit. No file path filter is applied.
+- To test a new revision, remove and reapply `run-ci` after reviewing it.
+  Opening a PR, pushing commits or marking it ready does not start HCU tests.
+  Other labels skip both wheel preparation and the dependent HCU jobs.
+- To test the branch itself, select `v0.4.0` in Actions and run either workflow
+  manually. This checks out the selected revision without a PR label.
+
+The workflows use `pull_request` with read-only repository permissions and no
+persisted checkout credentials. Fork runs may require GitHub Actions approval.
+Review workflow changes before approving them. Use isolated runners for PR code.
+
+## Environment and coverage
+
+Both workflows use the isolated `hygon-bw1100-4card` pool and the repository
+variables `HCU_BASE_IMAGE` and `CI_MODEL_PATH`. The jobs apply the HCU overrides
+to the pinned Slime checkout before starting Ray. The image provides Megatron
+and the test datasets.
 
 The smoke test runs one Qwen rollout and training step. The six core scenarios
 cover fully asynchronous rollout, disaggregated and colocated PPO, checkpoint
