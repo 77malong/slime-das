@@ -4,25 +4,17 @@
 name: PR Test (HCU)
 
 on:
-  pull_request:
-    branches: [v0.4.0]
-    types: [labeled]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  # Unrelated labels must not displace a pending run-ci job.
-  group: pr-test-hcu-${{ github.ref }}-${{ github.event.label.name || 'manual' }}
+  group: pr-test-hcu-${{ github.ref }}-manual
   cancel-in-progress: false
 
 jobs:
   queue-wheels:
-    # Skipping this job also skips the dependent HCU jobs.
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.label.name == 'run-ci' && github.event.pull_request.draft == false)
     uses: ./.github/workflows/hcu-queue-wheels.yml
   hcu-qwen3-4b-smoke:
     needs: queue-wheels
@@ -68,7 +60,7 @@ jobs:
       XDG_CACHE_HOME: /tmp/slime-hcu-cache
 
     steps:
-      - name: Check out the PR merge commit or manually selected revision
+      - name: Check out the manually selected revision
         uses: actions/checkout@v6
         with:
           submodules: true
@@ -96,15 +88,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for name in CI_MODEL_PATH; do
-            test -n "${!name:-}" || {
-              echo "::error::Repository variable ${name} is not configured."
-              exit 2
-            }
-          done
+          [[ -n "${CI_MODEL_PATH:-}" ]] || {
+            echo "::error::Repository variable CI_MODEL_PATH is not configured."
+            exit 2
+          }
           echo "::add-mask::${CI_MODEL_PATH}"
           test -f "${CI_MODEL_PATH}/config.json" || {
-            echo "::error::Model config is not readable: ${CI_MODEL_PATH}/config.json"
+            echo "::error::Model config is not readable."
             exit 2
           }
           python3 -c 'import os, torch; count = torch.cuda.device_count(); print(f"devices={count}"); assert count >= int(os.environ["NUM_GPUS"])'
