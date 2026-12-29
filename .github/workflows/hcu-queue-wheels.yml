@@ -12,6 +12,16 @@ jobs:
   download:
     runs-on: ubuntu-latest
     steps:
+      - name: Check HCU repository variables before requesting a runner
+        env:
+          HAS_IMAGE: ${{ vars.HCU_BASE_IMAGE != '' }}
+          HAS_MODEL: ${{ vars.CI_MODEL_PATH != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$HAS_IMAGE" == true ]] || { echo "::error::Missing repository variable HCU_BASE_IMAGE"; exit 1; }
+          [[ "$HAS_MODEL" == true ]] || { echo "::error::Missing repository variable CI_MODEL_PATH"; exit 1; }
+
       - name: Fetch and verify straw-queue for the HCU image
         shell: bash
         run: |
