@@ -4,18 +4,17 @@
 
 Pushes still run the static checks and package smoke test.
 
-- For a mergeable, non-draft PR targeting `v0.4.0`, review the changes and add
-  the `run-ci` label. This starts both **PR Test (HCU)** and **Upstream Core
-  Tests (HCU)** against the PR merge commit. No file path filter is applied.
-- To test a new revision, remove and reapply `run-ci` after reviewing it.
-  Opening a PR, pushing commits or marking it ready does not start HCU tests.
-  Other labels skip both wheel preparation and the dependent HCU jobs.
-- To test the branch itself, select `v0.4.0` in Actions and run either workflow
-  manually. This checks out the selected revision without a PR label.
+For pull requests, the default branch owns the `run-ci` label handler. Once
+the router is installed there, a maintainer can review a mergeable, non-draft
+PR and add `run-ci` to test that exact merge commit. Review new commits before
+removing and reapplying the label. Follow **HCU / run-ci** on the PR head.
+The release workflows have no label trigger, so they cannot start a second
+run with missing fork variables.
 
-The workflows use `pull_request` with read-only repository permissions and no
-persisted checkout credentials. Fork runs may require GitHub Actions approval.
-Review workflow changes before approving them. Use isolated runners for PR code.
+To test this branch manually, select `v0.4.0` in **PR Test (HCU)** or
+**Upstream Core Tests (HCU)** and use **Run workflow**. The hosted job checks
+the image and model settings before allocating an HCU runner. Checkouts use
+read-only permissions and discard credentials. Keep all PR runners isolated.
 
 ## Environment and coverage
 
